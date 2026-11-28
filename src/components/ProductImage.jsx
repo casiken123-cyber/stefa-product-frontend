@@ -14,7 +14,7 @@ export default function ProductImage({ src, alt, sx, className }) {
       alt={alt}
       loading="lazy"
       onError={() => setFailed(true)}
-      sx={{ width: "100%", display: "block", objectFit: "cover", bgcolor: "#F3F4EF", ...sx }}
+      sx={{ width: "100%", display: "block", objectFit: "cover", bgcolor: "#F6EAD0", ...sx }}
     />
   );
 }

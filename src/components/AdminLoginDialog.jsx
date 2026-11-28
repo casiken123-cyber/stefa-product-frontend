@@ -53,7 +53,7 @@ export default function AdminLoginDialog({ open, onClose, onLogin }) {
   return (
     <Dialog open={open} onClose={busy ? undefined : onClose} fullWidth maxWidth="xs">
       <form onSubmit={handleSubmit} noValidate>
-        <DialogTitle sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700 }}>
+        <DialogTitle sx={{ fontWeight: 700 }}>
           Admin login
         </DialogTitle>
         <DialogContent>

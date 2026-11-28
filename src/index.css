@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap");
 
 /* Page width: change --page-max to make the content narrower or wider */
 :root {
@@ -25,18 +25,18 @@ html {
 /* Background image: the two 0.80 values are a cream wash that keeps text readable.
    Lower them to show more of the picture, or delete the linear-gradient line. */
 body {
-  background-color: #fafaf7;
+  background-color: #fbf5e8;
   background-image: url("/images/Backdesign.png");
   background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;
   background-attachment: fixed;
-  color: #12181b;
+  color: #2b1b0c;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgba(255, 122, 41, 0.25);
+  background: rgba(255, 195, 77, 0.4);
 }
 
 a {
@@ -51,7 +51,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(255, 122, 41, 0.55);
+  outline: 3px solid rgba(96, 62, 30, 0.7);
   outline-offset: 2px;
 }
 

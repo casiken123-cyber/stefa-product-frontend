@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Alert, Box, Button, Card, Skeleton, Snackbar, Stack, Typography,
@@ -12,10 +12,27 @@ import DeleteProductDialog from "../components/DeleteProductDialog";
 import { describeError } from "../api/errors";
 import { useAdmin } from "../context/AdminContext";
 
+// How many straps show at first, and how many more each "Show more" click adds
+const PAGE_SIZE = 12;
+
+// Unique, trimmed values (case-insensitive), sorted A to Z
+const uniqueSorted = (values) => {
+  const seen = new Map();
+  values.forEach((value) => {
+    const text = String(value ?? "").trim();
+    if (text && !seen.has(text.toLowerCase())) seen.set(text.toLowerCase(), text);
+  });
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+};
+
+// True when the product's text contains any of the typed or chosen words
+const matchesAny = (text, words) =>
+  words.length === 0 || words.some((word) => String(text ?? "").toLowerCase().includes(word.toLowerCase()));
+
 // Grey placeholder cards shown while the products load from the API
 function LoadingGrid() {
   return (
-    <div className="product-grid" aria-busy="true" aria-label="Loading products">
+    <div className="product-grid" aria-busy="true" aria-label="Loading straps">
       {[0, 1, 2, 3, 4, 5].map((item) => (
         <Card key={item} sx={{ overflow: "hidden" }}>
           <Skeleton variant="rectangular" sx={{ aspectRatio: "4 / 3", height: "auto" }} />
@@ -49,6 +66,13 @@ export default function ProductListPage({
   const [notice, setNotice] = useState("");
   const [sort, setSort] = useState("default");
 
+  // Strap filters: lug widths, leather words, colour words and quick-release
+  const [lug, setLug] = useState([]);
+  const [leather, setLeather] = useState([]);
+  const [color, setColor] = useState([]);
+  const [quick, setQuick] = useState(false);
+  const [shown, setShown] = useState(PAGE_SIZE);
+
   // Search text and category live in the URL, so links and the header menu can drive them
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
@@ -73,22 +97,51 @@ export default function ProductListPage({
     return result;
   }, [products]);
 
+  // Filter options come from the straps that exist
+  const lugOptions = useMemo(
+    () => [...new Set(products.map((product) => product.lug_width).filter(Boolean))].sort((a, b) => a - b).map(String),
+    [products]
+  );
+  const leatherOptions = useMemo(() => uniqueSorted(products.map((product) => product.leather_type)), [products]);
+  const colorOptions = useMemo(() => uniqueSorted(products.map((product) => product.color)), [products]);
+
   // If the chosen category no longer exists (its last product was deleted), fall back to All
   const activeCategory = categories.includes(category) ? category : "All";
+
+  const activeCount = lug.length + leather.length + color.length + (quick ? 1 : 0);
+
+  const clearFilters = () => {
+    setLug([]);
+    setLeather([]);
+    setColor([]);
+    setQuick(false);
+  };
 
   const visibleProducts = useMemo(() => {
     const term = query.trim().toLowerCase();
     const list = products.filter(
       (product) =>
         (activeCategory === "All" || product.category === activeCategory) &&
-        String(product.name ?? "").toLowerCase().includes(term)
+        String(product.name ?? "").toLowerCase().includes(term) &&
+        (lug.length === 0 || lug.includes(String(product.lug_width))) &&
+        matchesAny(product.leather_type, leather) &&
+        matchesAny(product.color, color) &&
+        (!quick || product.quick_release)
     );
 
     if (sort === "price-asc") return [...list].sort((a, b) => a.price - b.price);
     if (sort === "price-desc") return [...list].sort((a, b) => b.price - a.price);
     if (sort === "name-asc") return [...list].sort((a, b) => a.name.localeCompare(b.name));
     return [...list].sort((a, b) => b.id - a.id);
-  }, [products, query, activeCategory, sort]);
+  }, [products, query, activeCategory, sort, lug, leather, color, quick]);
+
+  // Start again from the first page whenever the list of matches changes
+  useEffect(() => {
+    setShown(PAGE_SIZE);
+  }, [query, activeCategory, sort, lug, leather, color, quick]);
+
+  const pageItems = visibleProducts.slice(0, shown);
+  const remaining = visibleProducts.length - pageItems.length;
 
   // Add, edit and delete need an admin login. requireAdmin asks for it first if needed.
   const openAdd = () =>
@@ -126,10 +179,10 @@ export default function ProductListPage({
     try {
       if (editingProduct) {
         await onUpdate(editingProduct.id, values);
-        setNotice("Product updated successfully.");
+        setNotice("Strap updated successfully.");
       } else {
         await onCreate(values);
-        setNotice("Product added successfully.");
+        setNotice("Strap added successfully.");
       }
       closeForm();
     } catch (err) {
@@ -150,7 +203,7 @@ export default function ProductListPage({
     try {
       await onRemove(deletingProduct.id);
       setDeletingProduct(null);
-      setNotice("Product deleted successfully.");
+      setNotice("Strap deleted successfully.");
     } catch (err) {
       const info = describeError(err);
       if (info.authFailed) expireSession();
@@ -160,7 +213,7 @@ export default function ProductListPage({
     }
   };
 
-  const stat = (value) => (loading ? "â€“" : value);
+  const stat = (value) => (loading ? "\u2013" : value);
 
   return (
     <main className="page-container">
@@ -174,7 +227,7 @@ export default function ProductListPage({
           mb: 5,
           color: "#fff",
           background:
-            "radial-gradient(900px 340px at 88% -10%, rgba(255,122,41,0.38), transparent 60%), linear-gradient(135deg, #0E4C47 0%, #0A3A36 55%, #12181B 100%)",
+            "radial-gradient(900px 340px at 88% -10%, rgba(255,195,77,0.34), transparent 60%), linear-gradient(135deg, #603E1E 0%, #3A2411 58%, #2A1A0B 100%)",
           display: "flex",
           flexDirection: { xs: "column", md: "row" },
           alignItems: { md: "flex-end" },
@@ -182,15 +235,15 @@ export default function ProductListPage({
           gap: 4,
         }}
       >
-        <Box sx={{ maxWidth: 560 }}>
-          <Typography variant="overline" sx={{ letterSpacing: "0.16em", color: "rgba(255,255,255,0.7)" }}>
-            STEFA CATALOG
+        <Box sx={{ maxWidth: 600 }}>
+          <Typography variant="overline" sx={{ letterSpacing: "0.16em", color: "#F1D9A8" }}>
+            STEFA LEATHER STRAPS
           </Typography>
           <Typography variant="h3" component="h1" sx={{ fontSize: { xs: 36, md: 52 }, lineHeight: 1.05, mt: 1 }}>
-            Elevate your style.
+            Leather watch straps.
           </Typography>
-          <Typography sx={{ mt: 2, color: "rgba(255,255,255,0.78)", lineHeight: 1.7 }}>
-            Browse the collection, then add, edit or remove products as your store grows.
+          <Typography sx={{ mt: 2, color: "rgba(255,255,255,0.8)", lineHeight: 1.7 }}>
+            Each width and colour is its own strap. Pick your lug width first, then your leather.
           </Typography>
           <Button
             variant="contained"
@@ -199,18 +252,18 @@ export default function ProductListPage({
             onClick={openAdd}
             sx={{ mt: 3.5 }}
           >
-            Add product
+            Add strap
           </Button>
         </Box>
 
         <Stack direction="row" spacing={4}>
           <Box>
-            <Typography variant="h4" component="p" sx={{ fontWeight: 700 }}>{stat(products.length)}</Typography>
-            <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.7)" }}>Products</Typography>
+            <Typography variant="h4" component="p" sx={{ fontWeight: 700, color: "primary.main" }}>{stat(products.length)}</Typography>
+            <Typography variant="body2" sx={{ color: "#F1D9A8" }}>Straps</Typography>
           </Box>
           <Box>
-            <Typography variant="h4" component="p" sx={{ fontWeight: 700 }}>{stat(categories.length - 1)}</Typography>
-            <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.7)" }}>Categories</Typography>
+            <Typography variant="h4" component="p" sx={{ fontWeight: 700, color: "primary.main" }}>{stat(categories.length - 1)}</Typography>
+            <Typography variant="body2" sx={{ color: "#F1D9A8" }}>Categories</Typography>
           </Box>
         </Stack>
       </Box>
@@ -227,13 +280,13 @@ export default function ProductListPage({
       ) : products.length === 0 ? (
         <Alert
           severity="info"
-          action={<Button color="inherit" size="small" onClick={openAdd}>Add product</Button>}
+          action={<Button color="inherit" size="small" onClick={openAdd}>Add strap</Button>}
         >
-          There are no products yet. Add your first product.
+          There are no straps yet. Add your first strap.
         </Alert>
       ) : (
         <>
-          <Typography variant="h4" component="h2" sx={{ mb: 2.5 }}>Catalog Collection</Typography>
+          <Typography variant="h4" component="h2" sx={{ mb: 2.5 }}>Strap Collection</Typography>
 
           <ProductFilters
             query={query}
@@ -244,11 +297,27 @@ export default function ProductListPage({
             onCategoryChange={(value) => setParam("category", value, "All")}
             sort={sort}
             onSortChange={setSort}
+            lugOptions={lugOptions}
+            lug={lug}
+            onLugChange={setLug}
+            leatherOptions={leatherOptions}
+            leather={leather}
+            onLeatherChange={setLeather}
+            colorOptions={colorOptions}
+            color={color}
+            onColorChange={setColor}
+            quick={quick}
+            onQuickChange={setQuick}
+            activeCount={activeCount}
+            onClear={clearFilters}
           />
 
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2.5 }}>
             <Typography variant="body2" color="text.secondary" aria-live="polite">
-              Showing {visibleProducts.length} of {products.length} products
+              {remaining > 0
+                ? `Showing ${pageItems.length} of ${visibleProducts.length} straps`
+                : `${visibleProducts.length} ${visibleProducts.length === 1 ? "strap" : "straps"}`}
+              {visibleProducts.length !== products.length ? ` (${products.length} in total)` : ""}
             </Typography>
             <Button size="small" color="inherit" startIcon={<RefreshRounded />} onClick={onReload}>
               Refresh
@@ -256,18 +325,33 @@ export default function ProductListPage({
           </Box>
 
           {visibleProducts.length === 0 ? (
-            <Alert severity="info">No products match your search or filter.</Alert>
+            <Alert
+              severity="info"
+              action={activeCount > 0 ? <Button color="inherit" size="small" onClick={clearFilters}>Clear filters</Button> : undefined}
+            >
+              No straps match your search or filters.
+            </Alert>
           ) : (
-            <div className="product-grid">
-              {visibleProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onEdit={openEdit}
-                  onDelete={askDelete}
-                />
-              ))}
-            </div>
+            <>
+              <div className="product-grid">
+                {pageItems.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onEdit={openEdit}
+                    onDelete={askDelete}
+                  />
+                ))}
+              </div>
+
+              {remaining > 0 && (
+                <Box sx={{ display: "flex", justifyContent: "center", mt: 5 }}>
+                  <Button variant="outlined" color="secondary" size="large" onClick={() => setShown((count) => count + PAGE_SIZE)}>
+                    Show more ({remaining} remaining)
+                  </Button>
+                </Box>
+              )}
+            </>
           )}
         </>
       )}
@@ -275,6 +359,7 @@ export default function ProductListPage({
       <ProductFormDialog
         open={formOpen}
         product={editingProduct}
+        categoryOptions={categories.filter((name) => name !== "All")}
         saving={saving}
         serverError={formError}
         serverErrors={fieldErrors}

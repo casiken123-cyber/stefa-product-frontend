@@ -13,7 +13,7 @@ export default function NotFoundPage() {
             borderRadius: "50%",
             display: "grid",
             placeItems: "center",
-            bgcolor: "rgba(255,122,41,0.12)",
+            bgcolor: "rgba(255,195,77,0.24)",
             color: "primary.dark",
           }}
         >
@@ -29,7 +29,7 @@ export default function NotFoundPage() {
           The page you requested does not exist. Head back to the catalog to keep browsing.
         </Typography>
         <Button component={RouterLink} to="/" variant="contained" size="large">
-          Go to product catalog
+          Go to the strap catalog
         </Button>
       </Stack>
     </main>

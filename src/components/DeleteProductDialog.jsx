@@ -5,7 +5,7 @@ import {
 export default function DeleteProductDialog({ product, loading = false, error = "", onClose, onConfirm }) {
   return (
     <Dialog open={Boolean(product)} onClose={loading ? undefined : onClose}>
-      <DialogTitle sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700 }}>
+      <DialogTitle sx={{ fontWeight: 700 }}>
         Delete product?
       </DialogTitle>
       <DialogContent>

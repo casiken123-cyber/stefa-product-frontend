@@ -1,9 +1,11 @@
 import { Box, Stack, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
 
+const linkSx = { color: "inherit", "&:hover": { color: "primary.main" }, transition: "color 0.2s" };
+
 export default function Footer({ categories = [] }) {
   return (
-    <Box component="footer" sx={{ bgcolor: "#12181B", color: "#CFD6D3", mt: 8 }}>
+    <Box component="footer" sx={{ bgcolor: "#2A1A0B", color: "#E5D2A8", mt: 8 }}>
       <Box
         sx={{
           width: "var(--page-width)",
@@ -15,29 +17,24 @@ export default function Footer({ categories = [] }) {
         }}
       >
         <Box>
-          <Typography variant="h5" sx={{ color: "#fff" }}>
+          <Typography variant="h5" sx={{ color: "#F1D9A8" }}>
             S<Box component="span" sx={{ color: "primary.main" }}>TEFA</Box>
           </Typography>
-          <Typography sx={{ mt: 1.5, maxWidth: 360, color: "#9AA6A2", lineHeight: 1.7 }}>
-            Elevate your style. A small catalog of everyday pieces, kept simple.
+          <Typography sx={{ mt: 1.5, maxWidth: 380, color: "#B39C76", lineHeight: 1.7 }}>
+            Leather watch straps in every lug width. Pick your width first, then your leather.
           </Typography>
         </Box>
 
         <Box>
-          <Typography variant="caption" sx={{ letterSpacing: "0.08em", color: "#7C8680" }}>
+          <Typography variant="caption" sx={{ letterSpacing: "0.08em", color: "#B39C76" }}>
             BROWSE
           </Typography>
           <Stack spacing={1} sx={{ mt: 1.5 }}>
-            <Box component={RouterLink} to="/" sx={{ color: "inherit", "&:hover": { color: "primary.main" }, transition: "color 0.2s" }}>
-              All products
+            <Box component={RouterLink} to="/" sx={linkSx}>
+              All straps
             </Box>
             {categories.map((name) => (
-              <Box
-                key={name}
-                component={RouterLink}
-                to={`/?category=${encodeURIComponent(name)}`}
-                sx={{ color: "inherit", "&:hover": { color: "primary.main" }, transition: "color 0.2s" }}
-              >
+              <Box key={name} component={RouterLink} to={`/?category=${encodeURIComponent(name)}`} sx={linkSx}>
                 {name}
               </Box>
             ))}
@@ -45,9 +42,9 @@ export default function Footer({ categories = [] }) {
         </Box>
       </Box>
 
-      <Box sx={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-        <Typography variant="body2" sx={{ width: "var(--page-width)", mx: "auto", py: 2.5, color: "#7C8680" }}>
-          Â© {new Date().getFullYear()} STEFA. All rights reserved.
+      <Box sx={{ borderTop: "1px solid rgba(241,217,168,0.14)" }}>
+        <Typography variant="body2" sx={{ width: "var(--page-width)", mx: "auto", py: 2.5, color: "#B39C76" }}>
+          {"\u00A9"} {new Date().getFullYear()} STEFA. All rights reserved.
         </Typography>
       </Box>
     </Box>

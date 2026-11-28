@@ -15,13 +15,15 @@ import {
 } from "react-router-dom";
 import { useAdmin } from "../context/AdminContext";
 
+const PALE = "#F1D9A8";
+
 // Underline that grows in under the active nav item
 const navButtonSx = (active) => ({
   position: "relative",
-  color: active ? "text.primary" : "text.secondary",
+  color: active ? "primary.main" : PALE,
   fontWeight: active ? 700 : 500,
   px: 1.75,
-  "&:hover": { bgcolor: "transparent", color: "text.primary" },
+  "&:hover": { bgcolor: "rgba(241,217,168,0.12)", color: "#fff" },
   "&::after": {
     content: '""',
     position: "absolute",
@@ -68,16 +70,26 @@ export default function Header({ categories = [] }) {
   const searchField = (
     <TextField
       size="small"
-      placeholder="Search products"
+      placeholder="Search straps by name..."
       value={term}
       onChange={(event) => setTerm(event.target.value)}
       fullWidth
+      sx={{
+        "& .MuiOutlinedInput-root": {
+          bgcolor: PALE,
+          color: "text.primary",
+          "& fieldset": { borderColor: "transparent" },
+          "&:hover fieldset": { borderColor: "transparent" },
+          "&.Mui-focused": { bgcolor: "#FFFDF8" },
+        },
+        "& input::placeholder": { color: "#7A6648", opacity: 1 },
+      }}
       slotProps={{
-        htmlInput: { "aria-label": "Search products" },
+        htmlInput: { "aria-label": "Search straps" },
         input: {
           startAdornment: (
             <InputAdornment position="start">
-              <SearchRounded fontSize="small" />
+              <SearchRounded fontSize="small" sx={{ color: "#7A6648" }} />
             </InputAdornment>
           ),
         },
@@ -90,12 +102,9 @@ export default function Header({ categories = [] }) {
       position="sticky"
       elevation={0}
       sx={{
-        bgcolor: "rgba(250,250,247,0.82)",
-        color: "text.primary",
-        backdropFilter: "blur(16px) saturate(1.4)",
-        WebkitBackdropFilter: "blur(16px) saturate(1.4)",
-        borderBottom: "1px solid",
-        borderColor: "divider",
+        bgcolor: "#603E1E",
+        color: PALE,
+        borderBottom: "1px solid rgba(241,217,168,0.16)",
       }}
     >
       <Toolbar sx={{ width: "var(--page-width)", mx: "auto", px: 0, minHeight: { xs: 64, md: 72 }, gap: 1 }}>
@@ -103,7 +112,7 @@ export default function Header({ categories = [] }) {
           component={RouterLink}
           to="/"
           variant="h5"
-          sx={{ color: "inherit", fontWeight: 700, letterSpacing: "-0.01em", mr: { md: 4 }, flexGrow: { xs: 1, md: 0 } }}
+          sx={{ color: PALE, fontWeight: 700, letterSpacing: "0.02em", mr: { md: 4 }, flexGrow: { xs: 1, md: 0 } }}
         >
           S<Box component="span" sx={{ color: "primary.main" }}>TEFA</Box>
         </Typography>
@@ -111,7 +120,7 @@ export default function Header({ categories = [] }) {
         {/* Desktop navigation */}
         <Box sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", flexGrow: 1 }}>
           <Button component={RouterLink} to="/" color="inherit" sx={navButtonSx(onCatalog && !categoryActive)}>
-            Catalog
+            Straps
           </Button>
           <Button
             color="inherit"
@@ -126,13 +135,13 @@ export default function Header({ categories = [] }) {
           <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
             {["All", ...categories].map((name) => (
               <MenuItem key={name} selected={name === activeCategory && location.pathname === "/"} onClick={() => goCategory(name)} sx={{ minWidth: 180, borderRadius: 2, mx: 0.5 }}>
-                {name === "All" ? "All products" : name}
+                {name === "All" ? "All straps" : name}
               </MenuItem>
             ))}
           </Menu>
         </Box>
 
-        <Box component="form" onSubmit={submitSearch} sx={{ display: { xs: "none", md: "block" }, width: 260 }}>
+        <Box component="form" onSubmit={submitSearch} sx={{ display: { xs: "none", md: "block" }, width: 280 }}>
           {searchField}
         </Box>
 
@@ -140,15 +149,25 @@ export default function Header({ categories = [] }) {
         <Box sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", gap: 0.5, ml: 1 }}>
           {admin ? (
             <>
-              <Chip icon={<AdminPanelSettingsOutlined />} label={admin.name || "Admin"} variant="outlined" sx={{ fontWeight: 600 }} />
+              <Chip
+                icon={<AdminPanelSettingsOutlined />}
+                label={admin.name || "Admin"}
+                variant="outlined"
+                sx={{ fontWeight: 600, color: PALE, borderColor: "rgba(241,217,168,0.5)", "& .MuiChip-icon": { color: PALE } }}
+              />
               <Tooltip title="Log out">
-                <IconButton aria-label="Log out" onClick={logout}>
+                <IconButton aria-label="Log out" onClick={logout} sx={{ color: PALE }}>
                   <LogoutRounded fontSize="small" />
                 </IconButton>
               </Tooltip>
             </>
           ) : (
-            <Button variant="outlined" color="inherit" startIcon={<LoginRounded />} onClick={openLogin}>
+            <Button
+              variant="outlined"
+              startIcon={<LoginRounded />}
+              onClick={openLogin}
+              sx={{ color: PALE, borderColor: "rgba(241,217,168,0.5)", "&:hover": { borderColor: PALE, bgcolor: "rgba(241,217,168,0.1)" } }}
+            >
               Admin login
             </Button>
           )}
@@ -158,17 +177,17 @@ export default function Header({ categories = [] }) {
         <IconButton
           aria-label="Open menu"
           onClick={() => setDrawerOpen(true)}
-          sx={{ display: { md: "none" } }}
+          sx={{ display: { md: "none" }, color: PALE }}
         >
           <MenuRounded />
         </IconButton>
       </Toolbar>
 
       {/* Mobile drawer */}
-      <Drawer anchor="right" open={drawerOpen} onClose={() => setDrawerOpen(false)} PaperProps={{ sx: { width: "min(320px, 86vw)", p: 2.5 } }}>
+      <Drawer anchor="right" open={drawerOpen} onClose={() => setDrawerOpen(false)} PaperProps={{ sx: { width: "min(320px, 86vw)", p: 2.5, color: "text.primary" } }}>
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
-          <Typography variant="h5">
-            S<Box component="span" sx={{ color: "primary.main" }}>TEFA</Box>
+          <Typography variant="h5" sx={{ color: "secondary.main" }}>
+            S<Box component="span" sx={{ color: "#C98A00" }}>TEFA</Box>
           </Typography>
           <IconButton aria-label="Close menu" onClick={() => setDrawerOpen(false)}>
             <CloseRounded />
@@ -181,7 +200,7 @@ export default function Header({ categories = [] }) {
 
         <List disablePadding>
           <ListItemButton component={RouterLink} to="/" onClick={() => setDrawerOpen(false)} sx={{ borderRadius: 2 }}>
-            <ListItemText primary="Catalog" slotProps={{ primary: { fontWeight: 600 } }} />
+            <ListItemText primary="Straps" slotProps={{ primary: { fontWeight: 600 } }} />
           </ListItemButton>
         </List>
         <Divider sx={{ my: 1.5 }} />

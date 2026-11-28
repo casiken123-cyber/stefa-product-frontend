@@ -77,10 +77,10 @@ export default function ProductDetailsPage({ products = [] }) {
             )
           }
         >
-          {notFound || !error ? "Product not found." : error}
+          {notFound || !error ? "Strap not found." : error}
         </Alert>
         <Button component={RouterLink} to="/" startIcon={<ArrowBackRounded />} sx={{ mt: 2 }}>
-          Back to products
+          Back to straps
         </Button>
       </main>
     );
@@ -90,18 +90,26 @@ export default function ProductDetailsPage({ products = [] }) {
     .filter((item) => item.category === product.category && item.id !== product.id)
     .slice(0, 3);
 
+  const hasStrapDetails = Boolean(
+    product.lug_width || product.leather_type || product.color || product.buckle || product.length
+  );
+
   const specs = [
     ["Category", product.category || "Uncategorized"],
-    ["Product ID", `#${product.id}`],
+    ...(product.lug_width ? [["Lug width", `${product.lug_width} mm`]] : []),
+    ...(product.leather_type ? [["Leather", product.leather_type]] : []),
+    ...(product.color ? [["Colour", product.color]] : []),
+    ...(product.buckle ? [["Buckle", product.buckle]] : []),
+    ...(product.length ? [["Length", product.length]] : []),
+    ...(hasStrapDetails ? [["Quick-release spring bars", product.quick_release ? "Yes" : "No"]] : []),
     ["Stock", product.stock > 0 ? `${product.stock} available` : "Out of stock"],
-    ["Price", formatPrice(product.price)],
   ];
 
   return (
     <main className="page-container">
       <Breadcrumbs separator={<NavigateNextRounded fontSize="small" />} aria-label="Breadcrumb" sx={{ mb: 3 }}>
         <Box component={RouterLink} to="/" sx={{ color: "text.secondary", "&:hover": { color: "text.primary" } }}>
-          Catalog
+          Straps
         </Box>
         <Box
           component={RouterLink}
@@ -123,12 +131,12 @@ export default function ProductDetailsPage({ products = [] }) {
           <Chip
             label={product.category || "Uncategorized"}
             size="small"
-            sx={{ bgcolor: "#F3F4EF", color: "secondary.main", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: 11, fontWeight: 600 }}
+            sx={{ bgcolor: "#F6EAD0", color: "secondary.main", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: 11, fontWeight: 600 }}
           />
           <Typography variant="h3" component="h1" sx={{ fontSize: { xs: 32, md: 40 }, lineHeight: 1.1 }}>
             {product.name}
           </Typography>
-          <Typography variant="h4" component="p">{formatPrice(product.price)}</Typography>
+          <Typography variant="h4" component="p" sx={{ fontFamily: '"IBM Plex Mono", monospace', fontWeight: 600 }}>{formatPrice(product.price)}</Typography>
           <Typography color="text.secondary" sx={{ lineHeight: 1.8 }}>
             {product.description || "No description provided."}
           </Typography>
@@ -144,8 +152,26 @@ export default function ProductDetailsPage({ products = [] }) {
             ))}
           </Box>
 
+          {product.lug_width ? (
+            <Box
+              sx={{
+                width: "100%",
+                p: 1.75,
+                borderRadius: 2,
+                bgcolor: "rgba(255,195,77,0.24)",
+                borderLeft: "3px solid #F0AC1F",
+                fontSize: 13.5,
+                lineHeight: 1.6,
+              }}
+            >
+              <strong>Check your lug width before you buy.</strong> This strap fits a {product.lug_width} mm gap between
+              the lugs, the horns where the strap attaches. Measure yours in millimetres with a ruler, or look it up in
+              your watch's manual.
+            </Box>
+          ) : null}
+
           <Button component={RouterLink} to="/" variant="contained" size="large" startIcon={<ArrowBackRounded />}>
-            Return to catalog
+            Back to all straps
           </Button>
         </Stack>
       </Card>
@@ -165,7 +191,7 @@ export default function ProductDetailsPage({ products = [] }) {
                   display: "block",
                   overflow: "hidden",
                   transition: "transform 0.4s cubic-bezier(0.16,1,0.3,1), box-shadow 0.4s cubic-bezier(0.16,1,0.3,1)",
-                  "&:hover": { transform: "translateY(-4px)", boxShadow: "0 24px 44px -20px rgba(18,24,27,0.25)" },
+                  "&:hover": { transform: "translateY(-4px)", boxShadow: "0 24px 44px -20px rgba(43,27,12,0.28)" },
                 }}
               >
                 <ProductImage src={item.image_url} alt={item.name} sx={{ aspectRatio: "4 / 3" }} />

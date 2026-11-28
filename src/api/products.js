@@ -9,13 +9,19 @@ export function resolveImage(url) {
   return `${API_ORIGIN}${url.startsWith("/") ? "" : "/"}${url}`;
 }
 
-// Makes the API's product match what the UI expects (numbers, full image URL)
+// Makes the API's product match what the UI expects (numbers, full image URL, strap details)
 function normalizeProduct(product) {
   return {
     ...product,
     price: Number(product.price),
     stock: Number(product.stock ?? 0),
     image_url: resolveImage(product.image_url),
+    lug_width: product.lug_width ? Number(product.lug_width) : null,
+    leather_type: product.leather_type ?? "",
+    color: product.color ?? "",
+    buckle: product.buckle ?? "",
+    length: product.length ?? "",
+    quick_release: Boolean(product.quick_release),
   };
 }
 
@@ -53,6 +59,15 @@ function toFormData(values) {
   formData.append("stock", values.stock);
   formData.append("category", values.category ?? "");
   formData.append("description", values.description ?? "");
+
+  // Strap details. Empty values are sent as empty text, which the API stores as null.
+  formData.append("lug_width", values.lug_width ?? "");
+  formData.append("leather_type", values.leather_type ?? "");
+  formData.append("color", values.color ?? "");
+  formData.append("buckle", values.buckle ?? "");
+  formData.append("length", values.length ?? "");
+  formData.append("quick_release", values.quick_release ? "1" : "0");
+
   if (values.image instanceof File) formData.append("image", values.image);
   return formData;
 }
